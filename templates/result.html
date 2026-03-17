@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tender Result</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen p-8">
+
+  <div class="max-w-2xl mx-auto">
+    
+    <h1 class="text-2xl font-bold text-blue-700 mb-6">Tender Analysis Result</h1>
+
+    <!-- Scores -->
+    <div class="grid grid-cols-2 gap-4 mb-6">
+      <div class="bg-green-100 rounded-xl p-4 text-center">
+        <p class="text-sm text-gray-500 mb-1">Eligibility Score</p>
+        <p class="text-4xl font-bold text-green-600">{{ result.eligibility_score }}%</p>
+      </div>
+      <div class="bg-orange-100 rounded-xl p-4 text-center">
+        <p class="text-sm text-gray-500 mb-1">Difficulty Score</p>
+        <p class="text-4xl font-bold text-orange-500">{{ result.difficulty_score }}/10</p>
+      </div>
+    </div>
+
+    <!-- Tender Details -->
+    <div class="bg-white rounded-xl p-6 shadow mb-6">
+      <h2 class="font-semibold text-gray-700 mb-4">Tender Details</h2>
+      <table class="w-full text-sm text-gray-600">
+        <tr class="border-b">
+          <td class="py-2 font-medium w-1/2">Project Name</td>
+          <td class="py-2">{{ result.project_name }}</td>
+        </tr>
+        <tr class="border-b">
+          <td class="py-2 font-medium">Project Value</td>
+          <td class="py-2">{{ result.project_value }}</td>
+        </tr>
+        <tr class="border-b">
+          <td class="py-2 font-medium">Location</td>
+          <td class="py-2">{{ result.location }}</td>
+        </tr>
+        <tr class="border-b">
+          <td class="py-2 font-medium">Deadline</td>
+          <td class="py-2">{{ result.deadline }}</td>
+        </tr>
+        <tr class="border-b">
+          <td class="py-2 font-medium">Required Turnover</td>
+          <td class="py-2">{{ result.required_turnover }}</td>
+        </tr>
+        <tr>
+          <td class="py-2 font-medium">Required Experience</td>
+          <td class="py-2">{{ result.required_experience }}</td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- Summary -->
+    <div class="bg-white rounded-xl p-6 shadow mb-6">
+      <h2 class="font-semibold text-gray-700 mb-2">AI Summary</h2>
+      <p class="text-gray-600 text-sm leading-relaxed">{{ result.summary }}</p>
+    </div>
+
+    <!-- Recommendations -->
+    <div class="bg-white rounded-xl p-6 shadow mb-6">
+      <h2 class="font-semibold text-gray-700 mb-3">Recommendations</h2>
+      <ul class="list-disc list-inside text-sm text-gray-600 space-y-2">
+        {% for rec in result.recommendations %}
+          <li>{{ rec }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <a href="/" class="text-blue-600 text-sm hover:underline">← Analyze another tender</a>
+
+  </div>
+
+</body>
+</html>
+```
+
+Press **Ctrl + S** to save.
+
+---
+
+All code files are now done. Before we deploy, we need one more small file.
+
+---
+
+**Step 10 — Create `Procfile`**
+
+In the terminal at the bottom type:
+```
+touch Procfile
+```
+
+Click `Procfile` in the left panel and paste this exactly — no extra spaces or lines:
+```
+web: gunicorn main:app
