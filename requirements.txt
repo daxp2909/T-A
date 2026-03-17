@@ -2,3 +2,5 @@ flask
 pdfplumber
 google-generativeai
 gunicorn
+supabase
+flask-login

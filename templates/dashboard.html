@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Tender AI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+  <!-- Navbar -->
+  <nav class="bg-white shadow-sm px-8 py-4 flex justify-between items-center">
+    <h1 class="text-xl font-bold text-blue-700">Tender AI</h1>
+    <div class="flex items-center gap-6 text-sm">
+      <a href="/dashboard" class="text-blue-600 font-medium">Dashboard</a>
+      <a href="/history" class="text-gray-500 hover:text-blue-600">History</a>
+      <a href="/profile" class="text-gray-500 hover:text-blue-600">Profile</a>
+      <span class="text-gray-400">|</span>
+      <span class="text-gray-500">{{ email }}</span>
+      <a href="/logout" class="text-red-500 hover:text-red-600">Logout</a>
+    </div>
+  </nav>
+
+  <div class="max-w-3xl mx-auto py-10 px-4">
+
+    <!-- Welcome -->
+    <div class="mb-8">
+      <h2 class="text-2xl font-bold text-gray-800">
+        Welcome, {{ profile.company_name if profile else email }} 👋
+      </h2>
+      <p class="text-gray-500 text-sm mt-1">Upload a tender PDF to get instant analysis</p>
+    </div>
+
+    <!-- Upload Form -->
+    <div class="bg-white rounded-2xl shadow p-6 mb-8">
+      <h3 class="font-semibold text-gray-700 mb-4">Analyze New Tender</h3>
+      <form action="/dashboard" method="POST" enctype="multipart/form-data">
+
+        <label class="block text-sm font-medium text-gray-700 mb-1">Upload Tender PDF</label>
+        <input type="file" name="tender_pdf" accept=".pdf" required
+          class="w-full border border-gray-300 rounded-lg p-2 mb-4 text-sm">
+
+        {% if not profile %}
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Turnover (Lakhs)</label>
+            <input type="number" name="turnover" placeholder="e.g. 500" required
+              class="w-full border border-gray-300 rounded-lg p-3 text-sm">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Experience (Years)</label>
+            <input type="number" name="experience" placeholder="e.g. 5" required
+              class="w-full border border-gray-300 rounded-lg p-3 text-sm">
+          </div>
+        </div>
+        <p class="text-xs text-gray-400 mt-2 mb-4">
+          Complete your <a href="/profile" class="text-blue-500 underline">company profile</a> to skip this step.
+        </p>
+        {% else %}
+        <div class="bg-blue-50 rounded-lg p-3 mb-4 text-sm text-blue-700">
+          ✅ Using your saved company profile —
+          <span class="font-medium">{{ profile.company_name }}</span>
+          <a href="/profile" class="underline ml-2">Edit</a>
+        </div>
+        {% endif %}
+
+        <button type="submit"
+          class="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition text-sm">
+          Analyze Tender →
+        </button>
+
+      </form>
+    </div>
+
+    <!-- Results -->
+    {% if result %}
+    <div class="space-y-6">
+
+      <!-- Scores -->
+      <div class="grid grid-cols-2 gap-4">
+        <div class="bg-green-100 rounded-xl p-5 text-center">
+          <p class="text-sm text-gray-500 mb-1">Eligibility Score</p>
+          <p class="text-5xl font-bold text-green-600">{{ result.eligibility_score }}%</p>
+        </div>
+        <div class="bg-orange-100 rounded-xl p-5 text-center">
+          <p class="text-sm text-gray-500 mb-1">Difficulty Score</p>
+          <p class="text-5xl font-bold text-orange-500">{{ result.difficulty_score }}/10</p>
+        </div>
+      </div>
+
+      <!-- Tender Details -->
+      <div class="bg-white rounded-xl p-6 shadow">
+        <h3 class="font-semibold text-gray-700 mb-4">Tender Details</h3>
+        <table class="w-full text-sm text-gray-600">
+          <tr class="border-b">
+            <td class="py-2 font-medium w-1/2">Project Name</td>
+            <td class="py-2">{{ result.project_name }}</td>
+          </tr>
+          <tr class="border-b">
+            <td class="py-2 font-medium">Project Value</td>
+            <td class="py-2">{{ result.project_value }}</td>
+          </tr>
+          <tr class="border-b">
+            <td class="py-2 font-medium">Location</td>
+            <td class="py-2">{{ result.location }}</td>
+          </tr>
+          <tr class="border-b">
+            <td class="py-2 font-medium">Deadline</td>
+            <td class="py-2">{{ result.deadline }}</td>
+          </tr>
+          <tr class="border-b">
+            <td class="py-2 font-medium">Required Turnover</td>
+            <td class="py-2">{{ result.required_turnover }}</td>
+          </tr>
+          <tr>
+            <td class="py-2 font-medium">Required Experience</td>
+            <td class="py-2">{{ result.required_experience }}</td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- Summary -->
+      <div class="bg-white rounded-xl p-6 shadow">
+        <h3 class="font-semibold text-gray-700 mb-2">AI Summary</h3>
+        <p class="text-gray-600 text-sm leading-relaxed">{{ result.summary }}</p>
+      </div>
+
+      <!-- Recommendations -->
+      <div class="bg-white rounded-xl p-6 shadow">
+        <h3 class="font-semibold text-gray-700 mb-3">Recommendations</h3>
+        <ul class="list-disc list-inside text-sm text-gray-600 space-y-2">
+          {% for rec in result.recommendations %}
+            <li>{{ rec }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+
+    </div>
+    {% endif %}
+
+  </div>
+
+</body>
+</html>
