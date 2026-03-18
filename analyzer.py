@@ -1,9 +1,8 @@
-import google.generativeai as genai
+from google import genai
 import os
 import json
 
-genai.configure(api_key=os.environ["GEMINI_API_KEY"])
-model = genai.GenerativeModel("gemini-2.5-flash")
+client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
 
 def analyze_tender(tender_text, company):
     prompt = f"""
@@ -22,10 +21,10 @@ COMPANY PROFILE:
 
 INSTRUCTIONS:
 1. Extract all key tender details
-2. Identify the tender's domain/sector
+2. Identify the tender domain/sector
 3. Compare company domain with tender domain and give a match rating
 4. Calculate eligibility score (0-100) based on turnover, experience and domain match
-5. Calculate difficulty score (1-10) based on project value, competition and requirements
+5. Calculate difficulty score (1-10) based on project value and requirements
 6. Give 3 specific actionable recommendations
 
 Return this exact JSON format with no deviations:
@@ -42,23 +41,24 @@ Return this exact JSON format with no deviations:
   "difficulty_score": 6,
   "domain_match": "Strong Match or Partial Match or No Match",
   "domain_match_reason": "one line explanation of why domain matches or not",
-  "summary": "3-4 line plain english summary of what this tender is about and key requirements",
+  "summary": "3-4 line plain english summary of what this tender is about",
   "recommendations": [
-    "Specific recommendation 1 based on gaps found",
-    "Specific recommendation 2 based on gaps found",
-    "Specific recommendation 3 based on gaps found"
+    "Specific recommendation 1",
+    "Specific recommendation 2",
+    "Specific recommendation 3"
   ]
 }}
 """
 
     try:
-        response = model.generate_content(prompt)
-        raw = response.text.strip()
+        response = client.models.generate_content(
+            model="gemini-2.0-flash",
+            contents=prompt
+        )
 
-        # Clean response
+        raw = response.text.strip()
         raw = raw.replace("```json", "").replace("```", "").strip()
 
-        # Find JSON object in response
         start = raw.find("{")
         end = raw.rfind("}") + 1
         if start != -1 and end != 0:
@@ -80,7 +80,7 @@ Return this exact JSON format with no deviations:
             "difficulty_score": 0,
             "domain_match": "N/A",
             "domain_match_reason": "Could not analyze tender document",
-            "summary": "Error parsing tender response. Please try again with a clearer PDF.",
+            "summary": "Error parsing response. Please try again with a clearer PDF.",
             "recommendations": [
                 "Make sure the PDF is text-based and not a scanned image",
                 "Try a smaller PDF with fewer pages",
