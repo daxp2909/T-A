@@ -67,7 +67,12 @@ def register():
             flash("Registration successful! Please login.", "success")
             return redirect(url_for("login"))
         else:
-            flash(result["error"], "error")
+            error = result["error"]
+            if "already registered" in error.lower():
+                flash("This email is already registered. Redirecting to login...", "error")
+                return redirect(url_for("login"))
+            else:
+                flash(error, "error")
 
     return render_template("register.html")
 
@@ -187,10 +192,12 @@ def profile():
 
         if result["success"]:
             flash("Profile updated successfully.", "success")
-            profile_data = get_company_profile(session["user_id"])
+            return redirect(url_for("profile"))
         else:
             flash(f"Update failed: {result['error']}", "error")
+            return redirect(url_for("profile"))
 
+    profile_data = get_company_profile(session["user_id"])
     return render_template("profile.html", profile=profile_data, email=session.get("user_email"))
 
 @app.route("/history")
