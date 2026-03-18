@@ -69,7 +69,7 @@ def register():
         else:
             error = result["error"]
             if "already registered" in error.lower():
-                flash("This email is already registered. Redirecting to login...", "error")
+                flash("This email is already registered. Please login instead.", "error")
                 return redirect(url_for("login"))
             else:
                 flash(error, "error")
@@ -94,7 +94,6 @@ def login():
         if result["success"]:
             session["user_id"] = str(result["user"].id)
             session["user_email"] = result["user"].email
-            flash("Welcome back!", "success")
             return redirect(url_for("dashboard"))
         else:
             flash(result["error"], "error")
@@ -108,22 +107,49 @@ def logout():
     return redirect(url_for("index"))
 
 # ─── Protected Pages ──────────────────────────────
-@app.route("/dashboard", methods=["GET", "POST"])
+@app.route("/dashboard")
 def dashboard():
     if not is_logged_in():
         flash("Please login to access the dashboard.", "error")
         return redirect(url_for("login"))
 
     profile = get_company_profile(session["user_id"])
+    history = get_tender_history(session["user_id"])
+
+    # Stats
+    total_analyzed = len(history)
+    last_tender = history[0] if history else None
+    recent_history = history[:3]
+
+    # Average eligibility score
+    avg_score = 0
+    if history:
+        avg_score = round(sum(r.get("eligibility_score", 0) for r in history) / len(history))
+
+    return render_template("dashboard.html",
+        profile=profile,
+        email=session.get("user_email"),
+        total_analyzed=total_analyzed,
+        last_tender=last_tender,
+        recent_history=recent_history,
+        avg_score=avg_score
+    )
+
+@app.route("/analyze", methods=["GET", "POST"])
+def analyze():
+    if not is_logged_in():
+        flash("Please login to analyze tenders.", "error")
+        return redirect(url_for("login"))
+
+    profile = get_company_profile(session["user_id"])
     result = None
-    error = None
 
     if request.method == "POST":
         pdf_file = request.files.get("tender_pdf")
 
         if not pdf_file or pdf_file.filename == "":
             flash("Please upload a PDF file.", "error")
-            return render_template("dashboard.html", result=None, profile=profile, email=session.get("user_email"))
+            return render_template("analyze.html", result=None, profile=profile, email=session.get("user_email"))
 
         # Use override values if provided otherwise use saved profile
         turnover = request.form.get("override_turnover") or (profile.get("turnover") if profile else None)
@@ -132,8 +158,8 @@ def dashboard():
         certifications = profile.get("certifications", "") if profile else ""
 
         if not turnover or not experience:
-            flash("Turnover and experience are required.", "error")
-            return render_template("dashboard.html", result=None, profile=profile, email=session.get("user_email"))
+            flash("Turnover and experience are required. Please complete your profile first.", "error")
+            return render_template("analyze.html", result=None, profile=profile, email=session.get("user_email"))
 
         company = {
             "turnover": turnover,
@@ -150,8 +176,8 @@ def dashboard():
                     text += page.extract_text() or ""
 
             if not text.strip():
-                flash("Could not extract text from PDF. Make sure it is not a scanned image.", "error")
-                return render_template("dashboard.html", result=None, profile=profile, email=session.get("user_email"))
+                flash("Could not extract text from this PDF. Please make sure it is not a scanned image.", "error")
+                return render_template("analyze.html", result=None, profile=profile, email=session.get("user_email"))
 
             # Analyze tender
             result = analyze_tender(text, company)
@@ -163,7 +189,7 @@ def dashboard():
         except Exception as e:
             flash(f"Error processing PDF: {str(e)}", "error")
 
-    return render_template("dashboard.html", result=result, profile=profile, email=session.get("user_email"))
+    return render_template("analyze.html", result=result, profile=profile, email=session.get("user_email"))
 
 @app.route("/profile", methods=["GET", "POST"])
 def profile():
@@ -207,7 +233,6 @@ def history():
         return redirect(url_for("login"))
 
     records = get_tender_history(session["user_id"])
-
     return render_template("history.html", records=records, email=session.get("user_email"))
 
 if __name__ == "__main__":

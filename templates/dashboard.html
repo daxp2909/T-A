@@ -13,6 +13,7 @@
     <h1 class="text-xl font-bold text-blue-700">Tender AI</h1>
     <div class="flex items-center gap-6 text-sm">
       <a href="/dashboard" class="text-blue-600 font-medium">Dashboard</a>
+      <a href="/analyze" class="text-gray-500 hover:text-blue-600">Analyze</a>
       <a href="/history" class="text-gray-500 hover:text-blue-600">History</a>
       <a href="/profile" class="text-gray-500 hover:text-blue-600">Profile</a>
       <span class="text-gray-400">|</span>
@@ -21,7 +22,7 @@
     </div>
   </nav>
 
-  <div class="max-w-3xl mx-auto py-10 px-4">
+  <div class="max-w-4xl mx-auto py-10 px-4">
 
     <!-- Flash Messages -->
     {% with messages = get_flashed_messages(with_categories=true) %}
@@ -36,226 +37,161 @@
       {% endif %}
     {% endwith %}
 
-    <!-- Welcome -->
-    <div class="mb-8">
-      <h2 class="text-2xl font-bold text-gray-800">
-        Welcome, {{ profile.company_name if profile else email }} 👋
-      </h2>
-      <p class="text-gray-500 text-sm mt-1">Upload a tender PDF to get instant AI analysis</p>
+    <!-- Welcome Header -->
+    <div class="mb-8 flex justify-between items-center">
+      <div>
+        <h2 class="text-2xl font-bold text-gray-800">
+          Welcome back, {{ profile.company_name if profile else email }} 👋
+        </h2>
+        <p class="text-gray-500 text-sm mt-1">
+          {{ profile.domain if profile and profile.domain else 'Complete your profile to get started' }}
+        </p>
+      </div>
+      <a href="/analyze"
+        class="bg-blue-600 text-white px-5 py-3 rounded-xl text-sm font-semibold hover:bg-blue-700 transition">
+        + Analyze New Tender
+      </a>
     </div>
 
-    <!-- Upload Form -->
-    <div class="bg-white rounded-2xl shadow p-6 mb-8">
-      <h3 class="font-semibold text-gray-700 mb-4">Analyze New Tender</h3>
-      <form action="/dashboard" method="POST" enctype="multipart/form-data">
-
-        <label class="block text-sm font-medium text-gray-700 mb-1">Upload Tender PDF *</label>
-        <input type="file" name="tender_pdf" accept=".pdf" required
-          class="w-full border border-gray-300 rounded-lg p-2 mb-6 text-sm">
-
-        <!-- Saved Profile Summary -->
-        {% if profile %}
-        <div class="bg-blue-50 border border-blue-100 rounded-xl p-4 mb-4">
-          <div class="flex justify-between items-center mb-2">
-            <p class="text-sm font-semibold text-blue-700">Using Saved Company Profile</p>
-            <button type="button" onclick="toggleOverride()"
-              class="text-xs text-blue-500 underline hover:text-blue-700">
-              Override for this analysis
-            </button>
-          </div>
-          <div class="grid grid-cols-3 gap-3 text-xs text-gray-600">
-            <div>
-              <p class="text-gray-400">Company</p>
-              <p class="font-medium">{{ profile.company_name }}</p>
-            </div>
-            <div>
-              <p class="text-gray-400">Turnover</p>
-              <p class="font-medium">₹{{ profile.turnover }} Lakhs</p>
-            </div>
-            <div>
-              <p class="text-gray-400">Experience</p>
-              <p class="font-medium">{{ profile.experience }} Years</p>
-            </div>
-            <div>
-              <p class="text-gray-400">Primary Domain</p>
-              <p class="font-medium">{{ profile.domain or 'N/A' }}</p>
-            </div>
-            <div>
-              <p class="text-gray-400">Certifications</p>
-              <p class="font-medium">{{ profile.certifications or 'N/A' }}</p>
-            </div>
-            <div>
-              <p class="text-gray-400">Employees</p>
-              <p class="font-medium">{{ profile.employee_count or 'N/A' }}</p>
-            </div>
-          </div>
-          <p class="text-xs text-gray-400 mt-3">
-            Wrong details?
-            <a href="/profile" class="text-blue-500 underline">Update your profile</a>
-          </p>
-        </div>
-
-        <!-- Override Section (hidden by default) -->
-        <div id="override-section" class="hidden bg-yellow-50 border border-yellow-100 rounded-xl p-4 mb-4">
-          <p class="text-sm font-semibold text-yellow-700 mb-3">Override Values for This Analysis Only</p>
-          <div class="grid grid-cols-2 gap-4">
-            <div>
-              <label class="block text-xs font-medium text-gray-600 mb-1">Turnover (Lakhs)</label>
-              <input type="number" name="override_turnover" placeholder="e.g. 500"
-                class="w-full border border-gray-300 rounded-lg p-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400">
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-gray-600 mb-1">Experience (Years)</label>
-              <input type="number" name="override_experience" placeholder="e.g. 5"
-                class="w-full border border-gray-300 rounded-lg p-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400">
-            </div>
-            <div class="col-span-2">
-              <label class="block text-xs font-medium text-gray-600 mb-1">Domain</label>
-              <input type="text" name="override_domain" placeholder="e.g. Construction & Infrastructure"
-                class="w-full border border-gray-300 rounded-lg p-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400">
-            </div>
-          </div>
-        </div>
-
-        {% else %}
-        <!-- No profile saved yet -->
-        <div class="bg-yellow-50 border border-yellow-100 rounded-xl p-4 mb-4">
-          <p class="text-sm text-yellow-700 font-medium mb-1">⚠️ No company profile found</p>
-          <p class="text-xs text-gray-500 mb-3">Please enter your details below or
-            <a href="/profile" class="text-blue-500 underline">complete your profile</a>
-            to skip this step every time.
-          </p>
-          <div class="grid grid-cols-2 gap-4">
-            <div>
-              <label class="block text-xs font-medium text-gray-600 mb-1">Turnover (Lakhs) *</label>
-              <input type="number" name="override_turnover" placeholder="e.g. 500" required
-                class="w-full border border-gray-300 rounded-lg p-2 text-sm">
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-gray-600 mb-1">Experience (Years) *</label>
-              <input type="number" name="override_experience" placeholder="e.g. 5" required
-                class="w-full border border-gray-300 rounded-lg p-2 text-sm">
-            </div>
-            <div class="col-span-2">
-              <label class="block text-xs font-medium text-gray-600 mb-1">Domain</label>
-              <input type="text" name="override_domain" placeholder="e.g. Construction & Infrastructure"
-                class="w-full border border-gray-300 rounded-lg p-2 text-sm">
-            </div>
-          </div>
-        </div>
-        {% endif %}
-
-        <button type="submit"
-          class="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition text-sm">
-          Analyze Tender →
-        </button>
-
-      </form>
+    <!-- Stats Row -->
+    <div class="grid grid-cols-3 gap-4 mb-8">
+      <div class="bg-white rounded-2xl shadow p-5 text-center">
+        <p class="text-3xl font-bold text-blue-600">{{ total_analyzed }}</p>
+        <p class="text-sm text-gray-400 mt-1">Tenders Analyzed</p>
+      </div>
+      <div class="bg-white rounded-2xl shadow p-5 text-center">
+        <p class="text-3xl font-bold text-green-600">{{ avg_score }}%</p>
+        <p class="text-sm text-gray-400 mt-1">Avg Eligibility Score</p>
+      </div>
+      <div class="bg-white rounded-2xl shadow p-5 text-center">
+        <p class="text-3xl font-bold text-orange-500">
+          {{ last_tender.difficulty_score if last_tender else 'N/A' }}
+          {% if last_tender %}/10{% endif %}
+        </p>
+        <p class="text-sm text-gray-400 mt-1">Last Difficulty Score</p>
+      </div>
     </div>
 
-    <!-- Results -->
-    {% if result %}
-    <div class="space-y-6">
+    <div class="grid grid-cols-3 gap-6">
 
-      <!-- Scores -->
-      <div class="grid grid-cols-2 gap-4">
-        <div class="bg-green-100 rounded-xl p-5 text-center">
-          <p class="text-sm text-gray-500 mb-1">Eligibility Score</p>
-          <p class="text-5xl font-bold text-green-600">{{ result.eligibility_score }}%</p>
-        </div>
-        <div class="bg-orange-100 rounded-xl p-5 text-center">
-          <p class="text-sm text-gray-500 mb-1">Difficulty Score</p>
-          <p class="text-5xl font-bold text-orange-500">{{ result.difficulty_score }}/10</p>
-        </div>
-      </div>
+      <!-- Left Column — Company Profile Summary -->
+      <div class="col-span-1">
+        <div class="bg-white rounded-2xl shadow p-5 mb-4">
+          <div class="flex justify-between items-center mb-4">
+            <h3 class="font-semibold text-gray-700">Company Profile</h3>
+            <a href="/profile" class="text-xs text-blue-500 hover:underline">Edit</a>
+          </div>
 
-      <!-- Domain Match -->
-      {% if result.domain_match %}
-      <div class="rounded-xl p-4
-        {% if result.domain_match == 'Strong Match' %} bg-green-50 border border-green-200
-        {% elif result.domain_match == 'Partial Match' %} bg-yellow-50 border border-yellow-200
-        {% else %} bg-red-50 border border-red-200 {% endif %}">
-        <div class="flex items-center gap-2">
-          <span class="text-lg">
-            {% if result.domain_match == 'Strong Match' %} ✅
-            {% elif result.domain_match == 'Partial Match' %} ⚠️
-            {% else %} ❌ {% endif %}
-          </span>
-          <div>
-            <p class="font-semibold text-sm
-              {% if result.domain_match == 'Strong Match' %} text-green-700
-              {% elif result.domain_match == 'Partial Match' %} text-yellow-700
-              {% else %} text-red-700 {% endif %}">
-              Domain Match: {{ result.domain_match }}
-            </p>
-            <p class="text-xs text-gray-500 mt-0.5">{{ result.domain_match_reason }}</p>
+          {% if profile %}
+          <div class="space-y-3 text-sm">
+            <div>
+              <p class="text-xs text-gray-400">Company</p>
+              <p class="font-medium text-gray-800">{{ profile.company_name }}</p>
+            </div>
+            <div>
+              <p class="text-xs text-gray-400">Primary Domain</p>
+              <p class="font-medium text-gray-800">{{ profile.domain or 'N/A' }}</p>
+            </div>
+            <div>
+              <p class="text-xs text-gray-400">Annual Turnover</p>
+              <p class="font-medium text-gray-800">₹{{ profile.turnover }} Lakhs</p>
+            </div>
+            <div>
+              <p class="text-xs text-gray-400">Experience</p>
+              <p class="font-medium text-gray-800">{{ profile.experience }} Years</p>
+            </div>
+            <div>
+              <p class="text-xs text-gray-400">Certifications</p>
+              <p class="font-medium text-gray-800">{{ profile.certifications or 'N/A' }}</p>
+            </div>
+            <div>
+              <p class="text-xs text-gray-400">Employees</p>
+              <p class="font-medium text-gray-800">{{ profile.employee_count or 'N/A' }}</p>
+            </div>
+          </div>
+          {% else %}
+          <div class="text-center py-4">
+            <p class="text-sm text-gray-400 mb-3">No profile found</p>
+            <a href="/profile"
+              class="bg-blue-600 text-white px-4 py-2 rounded-lg text-xs font-semibold hover:bg-blue-700 transition">
+              Complete Profile
+            </a>
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="bg-white rounded-2xl shadow p-5">
+          <h3 class="font-semibold text-gray-700 mb-4">Quick Actions</h3>
+          <div class="space-y-2">
+            <a href="/analyze"
+              class="block w-full bg-blue-50 text-blue-600 text-sm font-medium px-4 py-3 rounded-xl hover:bg-blue-100 transition">
+              📄 Analyze New Tender
+            </a>
+            <a href="/history"
+              class="block w-full bg-gray-50 text-gray-600 text-sm font-medium px-4 py-3 rounded-xl hover:bg-gray-100 transition">
+              📁 View All History
+            </a>
+            <a href="/profile"
+              class="block w-full bg-gray-50 text-gray-600 text-sm font-medium px-4 py-3 rounded-xl hover:bg-gray-100 transition">
+              🏢 Edit Profile
+            </a>
           </div>
         </div>
       </div>
-      {% endif %}
 
-      <!-- Tender Details -->
-      <div class="bg-white rounded-xl p-6 shadow">
-        <h3 class="font-semibold text-gray-700 mb-4">Tender Details</h3>
-        <table class="w-full text-sm text-gray-600">
-          <tr class="border-b">
-            <td class="py-2 font-medium w-1/2">Project Name</td>
-            <td class="py-2">{{ result.project_name }}</td>
-          </tr>
-          <tr class="border-b">
-            <td class="py-2 font-medium">Project Value</td>
-            <td class="py-2">{{ result.project_value }}</td>
-          </tr>
-          <tr class="border-b">
-            <td class="py-2 font-medium">Location</td>
-            <td class="py-2">{{ result.location }}</td>
-          </tr>
-          <tr class="border-b">
-            <td class="py-2 font-medium">Deadline</td>
-            <td class="py-2">{{ result.deadline }}</td>
-          </tr>
-          <tr class="border-b">
-            <td class="py-2 font-medium">Tender Domain</td>
-            <td class="py-2">{{ result.tender_domain or 'N/A' }}</td>
-          </tr>
-          <tr class="border-b">
-            <td class="py-2 font-medium">Required Turnover</td>
-            <td class="py-2">{{ result.required_turnover }}</td>
-          </tr>
-          <tr>
-            <td class="py-2 font-medium">Required Experience</td>
-            <td class="py-2">{{ result.required_experience }}</td>
-          </tr>
-        </table>
-      </div>
+      <!-- Right Column — Recent History -->
+      <div class="col-span-2">
+        <div class="bg-white rounded-2xl shadow p-5">
+          <div class="flex justify-between items-center mb-4">
+            <h3 class="font-semibold text-gray-700">Recent Analyses</h3>
+            <a href="/history" class="text-xs text-blue-500 hover:underline">View All</a>
+          </div>
 
-      <!-- Summary -->
-      <div class="bg-white rounded-xl p-6 shadow">
-        <h3 class="font-semibold text-gray-700 mb-2">AI Summary</h3>
-        <p class="text-gray-600 text-sm leading-relaxed">{{ result.summary }}</p>
-      </div>
+          {% if recent_history %}
+          <div class="space-y-4">
+            {% for record in recent_history %}
+            <div class="border border-gray-100 rounded-xl p-4">
+              <div class="flex justify-between items-start mb-2">
+                <div>
+                  <p class="font-medium text-gray-800 text-sm">{{ record.project_name }}</p>
+                  <p class="text-xs text-gray-400 mt-0.5">
+                    {{ record.location }} •
+                    {{ record.created_at[:10] if record.created_at else 'N/A' }}
+                  </p>
+                </div>
+                <div class="flex gap-2">
+                  <span class="bg-green-100 text-green-600 text-xs font-bold px-2 py-1 rounded-full">
+                    {{ record.eligibility_score }}%
+                  </span>
+                  <span class="bg-orange-100 text-orange-500 text-xs font-bold px-2 py-1 rounded-full">
+                    {{ record.difficulty_score }}/10
+                  </span>
+                </div>
+              </div>
+              <p class="text-xs text-gray-500 leading-relaxed">
+                {{ record.summary[:150] }}{% if record.summary|length > 150 %}...{% endif %}
+              </p>
+            </div>
+            {% endfor %}
+          </div>
 
-      <!-- Recommendations -->
-      <div class="bg-white rounded-xl p-6 shadow">
-        <h3 class="font-semibold text-gray-700 mb-3">Recommendations</h3>
-        <ul class="list-disc list-inside text-sm text-gray-600 space-y-2">
-          {% for rec in result.recommendations %}
-            <li>{{ rec }}</li>
-          {% endfor %}
-        </ul>
+          {% else %}
+          <div class="text-center py-12">
+            <div class="text-5xl mb-4">📭</div>
+            <p class="text-gray-400 text-sm mb-4">No tenders analyzed yet</p>
+            <a href="/analyze"
+              class="bg-blue-600 text-white px-5 py-2 rounded-lg text-sm font-semibold hover:bg-blue-700 transition">
+              Analyze Your First Tender →
+            </a>
+          </div>
+          {% endif %}
+
+        </div>
       </div>
 
     </div>
-    {% endif %}
-
   </div>
-
-  <script>
-    function toggleOverride() {
-      const section = document.getElementById('override-section');
-      section.classList.toggle('hidden');
-    }
-  </script>
 
 </body>
 </html>
