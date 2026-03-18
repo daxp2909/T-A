@@ -1,5 +1,6 @@
 flask
 pdfplumber
+google-generativeai
 google-genai
 gunicorn
 supabase
