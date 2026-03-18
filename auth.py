@@ -13,26 +13,44 @@ def register_user(email, password, company_data):
             "email": email,
             "password": password
         })
-        
+
         user = response.user
-        
-        if user:
-            # Save company profile
-            supabase.table("company_profiles").insert({
-                "user_id": str(user.id),
-                "company_name": company_data.get("company_name"),
-                "registration_number": company_data.get("registration_number"),
-                "turnover": company_data.get("turnover"),
-                "experience": company_data.get("experience"),
-                "certifications": company_data.get("certifications"),
-                "address": company_data.get("address"),
-                "phone": company_data.get("phone"),
-                "company_email": company_data.get("company_email")
-            }).execute()
-            
+
+        if not user:
+            return {"success": False, "error": "Could not create account. Please try again."}
+
+        # Save company profile
+        insert_response = supabase.table("company_profiles").insert({
+            "user_id": str(user.id),
+            "company_name": company_data.get("company_name", ""),
+            "registration_number": company_data.get("registration_number", ""),
+            "pan_number": company_data.get("pan_number", ""),
+            "turnover": float(company_data.get("turnover", 0)),
+            "experience": int(company_data.get("experience", 0)),
+            "domain": company_data.get("domain", ""),
+            "sub_domains": company_data.get("sub_domains", ""),
+            "employee_count": int(company_data.get("employee_count", 0)),
+            "certifications": company_data.get("certifications", ""),
+            "address": company_data.get("address", ""),
+            "phone": company_data.get("phone", ""),
+            "company_email": email
+        }).execute()
+
+        if not insert_response.data:
+            return {"success": False, "error": "Account created but profile could not be saved. Please contact support."}
+
         return {"success": True, "user": user}
+
     except Exception as e:
-        return {"success": False, "error": str(e)}
+        error_msg = str(e)
+        if "already registered" in error_msg:
+            return {"success": False, "error": "This email is already registered. Please login instead."}
+        elif "password" in error_msg.lower():
+            return {"success": False, "error": "Password must be at least 6 characters."}
+        elif "rate limit" in error_msg.lower():
+            return {"success": False, "error": "Too many attempts. Please wait a few minutes and try again."}
+        else:
+            return {"success": False, "error": f"Registration failed: {error_msg}"}
 
 def login_user(email, password):
     try:
@@ -42,7 +60,13 @@ def login_user(email, password):
         })
         return {"success": True, "user": response.user, "session": response.session}
     except Exception as e:
-        return {"success": False, "error": str(e)}
+        error_msg = str(e)
+        if "invalid" in error_msg.lower() or "credentials" in error_msg.lower():
+            return {"success": False, "error": "Invalid email or password. Please try again."}
+        elif "email not confirmed" in error_msg.lower():
+            return {"success": False, "error": "Please confirm your email before logging in."}
+        else:
+            return {"success": False, "error": "Login failed. Please try again."}
 
 def get_company_profile(user_id):
     try:
@@ -51,26 +75,50 @@ def get_company_profile(user_id):
             .eq("user_id", user_id)\
             .execute()
         return response.data[0] if response.data else None
-    except:
+    except Exception as e:
+        print(f"Error fetching profile: {e}")
         return None
+
+def update_company_profile(user_id, company_data):
+    try:
+        response = supabase.table("company_profiles")\
+            .update({
+                "company_name": company_data.get("company_name", ""),
+                "registration_number": company_data.get("registration_number", ""),
+                "pan_number": company_data.get("pan_number", ""),
+                "turnover": float(company_data.get("turnover", 0)),
+                "experience": int(company_data.get("experience", 0)),
+                "domain": company_data.get("domain", ""),
+                "sub_domains": company_data.get("sub_domains", ""),
+                "employee_count": int(company_data.get("employee_count", 0)),
+                "certifications": company_data.get("certifications", ""),
+                "address": company_data.get("address", ""),
+                "phone": company_data.get("phone", ""),
+            })\
+            .eq("user_id", user_id)\
+            .execute()
+        return {"success": True}
+    except Exception as e:
+        return {"success": False, "error": str(e)}
 
 def save_tender_history(user_id, result):
     try:
         supabase.table("tender_history").insert({
             "user_id": user_id,
-            "project_name": result.get("project_name"),
-            "project_value": result.get("project_value"),
-            "location": result.get("location"),
-            "deadline": result.get("deadline"),
-            "required_turnover": result.get("required_turnover"),
-            "required_experience": result.get("required_experience"),
-            "eligibility_score": result.get("eligibility_score"),
-            "difficulty_score": result.get("difficulty_score"),
-            "summary": result.get("summary"),
-            "recommendations": result.get("recommendations")
+            "project_name": result.get("project_name", "N/A"),
+            "project_value": result.get("project_value", "N/A"),
+            "location": result.get("location", "N/A"),
+            "deadline": result.get("deadline", "N/A"),
+            "required_turnover": result.get("required_turnover", "N/A"),
+            "required_experience": result.get("required_experience", "N/A"),
+            "eligibility_score": int(result.get("eligibility_score", 0)),
+            "difficulty_score": int(result.get("difficulty_score", 0)),
+            "summary": result.get("summary", ""),
+            "recommendations": result.get("recommendations", [])
         }).execute()
         return True
-    except:
+    except Exception as e:
+        print(f"Error saving history: {e}")
         return False
 
 def get_tender_history(user_id):
@@ -81,5 +129,6 @@ def get_tender_history(user_id):
             .order("created_at", desc=True)\
             .execute()
         return response.data
-    except:
+    except Exception as e:
+        print(f"Error fetching history: {e}")
         return []

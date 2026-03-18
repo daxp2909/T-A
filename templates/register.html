@@ -8,7 +8,7 @@
 </head>
 <body class="bg-gray-100 min-h-screen flex items-center justify-center py-12">
 
-  <div class="bg-white p-8 rounded-2xl shadow-md w-full max-w-lg">
+  <div class="bg-white p-8 rounded-2xl shadow-md w-full max-w-2xl">
 
     <!-- Logo -->
     <a href="/" class="block text-center mb-6">
@@ -31,52 +31,124 @@
 
     <form action="/register" method="POST">
 
-      <!-- Account Details -->
-      <h2 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-3">Account Details</h2>
-
-      <label class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
-      <input type="email" name="email" placeholder="you@company.com" required
-        class="w-full border border-gray-300 rounded-lg p-3 mb-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-
-      <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
-      <input type="password" name="password" placeholder="Min 6 characters" required
-        class="w-full border border-gray-300 rounded-lg p-3 mb-6 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-
-      <!-- Company Details -->
-      <h2 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-3">Company Details</h2>
-
-      <label class="block text-sm font-medium text-gray-700 mb-1">Company Name</label>
-      <input type="text" name="company_name" placeholder="e.g. Patel Constructions Pvt Ltd" required
-        class="w-full border border-gray-300 rounded-lg p-3 mb-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-
-      <label class="block text-sm font-medium text-gray-700 mb-1">Registration Number</label>
-      <input type="text" name="registration_number" placeholder="e.g. U45200GJ2010PTC123456"
-        class="w-full border border-gray-300 rounded-lg p-3 mb-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-
-      <div class="grid grid-cols-2 gap-4">
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Annual Turnover (Lakhs)</label>
-          <input type="number" name="turnover" placeholder="e.g. 500" required
-            class="w-full border border-gray-300 rounded-lg p-3 mb-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Years of Experience</label>
-          <input type="number" name="experience" placeholder="e.g. 5" required
-            class="w-full border border-gray-300 rounded-lg p-3 mb-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+      <!-- Step 1 — Account Details -->
+      <div class="mb-6">
+        <h2 class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-4 pb-2 border-b">
+          Account Details
+        </h2>
+        <div class="grid grid-cols-2 gap-4">
+          <div class="col-span-2 sm:col-span-1">
+            <label class="block text-sm font-medium text-gray-700 mb-1">Email Address *</label>
+            <input type="email" name="email" placeholder="you@company.com" required
+              class="w-full border border-gray-300 rounded-lg p-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+          </div>
+          <div class="col-span-2 sm:col-span-1">
+            <label class="block text-sm font-medium text-gray-700 mb-1">Password *</label>
+            <input type="password" name="password" placeholder="Min 6 characters" required
+              class="w-full border border-gray-300 rounded-lg p-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+          </div>
         </div>
       </div>
 
-      <label class="block text-sm font-medium text-gray-700 mb-1">Certifications</label>
-      <input type="text" name="certifications" placeholder="e.g. ISO 9001, MSME, NSIC"
-        class="w-full border border-gray-300 rounded-lg p-3 mb-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+      <!-- Step 2 — Basic Company Info -->
+      <div class="mb-6">
+        <h2 class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-4 pb-2 border-b">
+          Basic Company Information
+        </h2>
+        <div class="grid grid-cols-2 gap-4">
+          <div class="col-span-2">
+            <label class="block text-sm font-medium text-gray-700 mb-1">Company Name *</label>
+            <input type="text" name="company_name" placeholder="e.g. Patel Constructions Pvt Ltd" required
+              class="w-full border border-gray-300 rounded-lg p-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Registration Number</label>
+            <input type="text" name="registration_number" placeholder="e.g. U45200GJ2010PTC123456"
+              class="w-full border border-gray-300 rounded-lg p-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">PAN Number</label>
+            <input type="text" name="pan_number" placeholder="e.g. ABCDE1234F"
+              class="w-full border border-gray-300 rounded-lg p-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
+            <input type="text" name="phone" placeholder="e.g. +91 98765 43210"
+              class="w-full border border-gray-300 rounded-lg p-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Number of Employees</label>
+            <input type="number" name="employee_count" placeholder="e.g. 50"
+              class="w-full border border-gray-300 rounded-lg p-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+          </div>
+          <div class="col-span-2">
+            <label class="block text-sm font-medium text-gray-700 mb-1">Company Address</label>
+            <textarea name="address" placeholder="Full company address" rows="2"
+              class="w-full border border-gray-300 rounded-lg p-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+          </div>
+        </div>
+      </div>
 
-      <label class="block text-sm font-medium text-gray-700 mb-1">Company Address</label>
-      <textarea name="address" placeholder="Full company address" rows="2"
-        class="w-full border border-gray-300 rounded-lg p-3 mb-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+      <!-- Step 3 — Domain & Experience -->
+      <div class="mb-6">
+        <h2 class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-4 pb-2 border-b">
+          Domain & Experience
+        </h2>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Primary Domain *</label>
+            <select name="domain" required
+              class="w-full border border-gray-300 rounded-lg p-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="">Select primary domain</option>
+              <option value="Construction & Infrastructure">Construction & Infrastructure</option>
+              <option value="Information Technology">Information Technology</option>
+              <option value="Healthcare & Medical">Healthcare & Medical</option>
+              <option value="Education & Training">Education & Training</option>
+              <option value="Supply & Procurement">Supply & Procurement</option>
+              <option value="Consulting & Advisory">Consulting & Advisory</option>
+              <option value="Manufacturing">Manufacturing</option>
+              <option value="Transportation & Logistics">Transportation & Logistics</option>
+              <option value="Energy & Power">Energy & Power</option>
+              <option value="Agriculture">Agriculture</option>
+              <option value="Environment & Waste Management">Environment & Waste Management</option>
+              <option value="Security Services">Security Services</option>
+              <option value="Facility Management">Facility Management</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Years of Experience *</label>
+            <input type="number" name="experience" placeholder="e.g. 5" required
+              class="w-full border border-gray-300 rounded-lg p-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+          </div>
+          <div class="col-span-2">
+            <label class="block text-sm font-medium text-gray-700 mb-1">Other Domains / Sub-domains</label>
+            <input type="text" name="sub_domains" placeholder="e.g. Road Construction, Bridge Building, Civil Works"
+              class="w-full border border-gray-300 rounded-lg p-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <p class="text-xs text-gray-400 mt-1">Separate multiple domains with commas</p>
+          </div>
+        </div>
+      </div>
 
-      <label class="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
-      <input type="text" name="phone" placeholder="e.g. +91 98765 43210"
-        class="w-full border border-gray-300 rounded-lg p-3 mb-6 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+      <!-- Step 4 — Financial & Certifications -->
+      <div class="mb-8">
+        <h2 class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-4 pb-2 border-b">
+          Financial & Certifications
+        </h2>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Annual Turnover (Lakhs) *</label>
+            <input type="number" name="turnover" placeholder="e.g. 500" required
+              class="w-full border border-gray-300 rounded-lg p-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Certifications</label>
+            <input type="text" name="certifications" placeholder="e.g. ISO 9001, MSME, NSIC"
+              class="w-full border border-gray-300 rounded-lg p-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <p class="text-xs text-gray-400 mt-1">Separate multiple certifications with commas</p>
+          </div>
+        </div>
+      </div>
 
       <button type="submit"
         class="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition text-sm">
