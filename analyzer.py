@@ -1,13 +1,12 @@
-from google import genai
+from groq import Groq
 import os
 import json
 
-client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+client = Groq(api_key=os.environ["GROQ_API_KEY"])
 
 def analyze_tender(tender_text, company):
     prompt = f"""
 You are an expert tender analysis system for Indian government and private tenders.
-
 Analyze the tender document and company profile below. Return ONLY a valid JSON object. No extra text, no markdown, no backticks.
 
 TENDER DOCUMENT:
@@ -49,16 +48,21 @@ Return this exact JSON format with no deviations:
   ]
 }}
 """
-
     try:
-        response = client.models.generate_content(
-            model="gemini-2.0-flash",
-            contents=prompt
+        response = client.chat.completions.create(
+            model="llama-3.3-70b-versatile",
+            messages=[
+                {
+                    "role": "user",
+                    "content": prompt
+                }
+            ],
+            temperature=0.2,
+            max_tokens=1500
         )
 
-        raw = response.text.strip()
+        raw = response.choices[0].message.content.strip()
         raw = raw.replace("```json", "").replace("```", "").strip()
-
         start = raw.find("{")
         end = raw.rfind("}") + 1
         if start != -1 and end != 0:
@@ -87,6 +91,7 @@ Return this exact JSON format with no deviations:
                 "Make sure the PDF is not password protected"
             ]
         }
+
     except Exception as e:
         return {
             "project_name": "Analysis failed",

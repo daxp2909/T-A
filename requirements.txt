@@ -1,7 +1,6 @@
 flask
 pdfplumber
-google-generativeai
-google-genai
+groq
 gunicorn
 supabase
 flask-login
