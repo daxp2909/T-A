@@ -18,7 +18,10 @@
       <a href="/profile" class="text-gray-500 hover:text-blue-600">Profile</a>
       <span class="text-gray-400">|</span>
       <span class="text-gray-500 text-xs">{{ email }}</span>
-      <a href="/logout" class="text-red-500 hover:text-red-600">Logout</a>
+      <form method="POST" action="/logout" class="inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button type="submit" class="text-red-500 hover:text-red-600">Logout</button>
+      </form>
     </div>
   </nav>
 
@@ -46,6 +49,7 @@
     <!-- Upload Form -->
     <div class="bg-white rounded-2xl shadow p-6 mb-8">
       <form action="/analyze" method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 
         <!-- PDF Upload -->
         <label class="block text-sm font-medium text-gray-700 mb-1">Upload Tender PDF *</label>
@@ -103,12 +107,12 @@
           <div class="grid grid-cols-2 gap-4">
             <div>
               <label class="block text-xs font-medium text-gray-600 mb-1">Turnover (Lakhs)</label>
-              <input type="number" name="override_turnover" placeholder="e.g. 500"
+              <input type="number" name="override_turnover" min="0" step="any" placeholder="e.g. 500"
                 class="w-full border border-gray-300 rounded-lg p-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400">
             </div>
             <div>
               <label class="block text-xs font-medium text-gray-600 mb-1">Experience (Years)</label>
-              <input type="number" name="override_experience" placeholder="e.g. 5"
+              <input type="number" name="override_experience" min="0" step="1" placeholder="e.g. 5"
                 class="w-full border border-gray-300 rounded-lg p-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400">
             </div>
             <div class="col-span-2">
@@ -131,12 +135,12 @@
           <div class="grid grid-cols-2 gap-4">
             <div>
               <label class="block text-xs font-medium text-gray-600 mb-1">Turnover (Lakhs) *</label>
-              <input type="number" name="override_turnover" placeholder="e.g. 500" required
+              <input type="number" name="override_turnover" min="0" step="any" placeholder="e.g. 500" required
                 class="w-full border border-gray-300 rounded-lg p-2 text-sm">
             </div>
             <div>
               <label class="block text-xs font-medium text-gray-600 mb-1">Experience (Years) *</label>
-              <input type="number" name="override_experience" placeholder="e.g. 5" required
+              <input type="number" name="override_experience" min="0" step="1" placeholder="e.g. 5" required
                 class="w-full border border-gray-300 rounded-lg p-2 text-sm">
             </div>
             <div class="col-span-2">
