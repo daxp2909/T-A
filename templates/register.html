@@ -30,6 +30,7 @@
     {% endwith %}
 
     <form action="/register" method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 
       <!-- Step 1 — Account Details -->
       <div class="mb-6">
@@ -78,7 +79,7 @@
           </div>
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Number of Employees</label>
-            <input type="number" name="employee_count" placeholder="e.g. 50"
+            <input type="number" name="employee_count" min="0" step="1" placeholder="e.g. 50"
               class="w-full border border-gray-300 rounded-lg p-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
           </div>
           <div class="col-span-2">
@@ -118,7 +119,7 @@
           </div>
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Years of Experience *</label>
-            <input type="number" name="experience" placeholder="e.g. 5" required
+            <input type="number" name="experience" min="0" step="1" placeholder="e.g. 5" required
               class="w-full border border-gray-300 rounded-lg p-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
           </div>
           <div class="col-span-2">
@@ -138,7 +139,7 @@
         <div class="grid grid-cols-2 gap-4">
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Annual Turnover (Lakhs) *</label>
-            <input type="number" name="turnover" placeholder="e.g. 500" required
+            <input type="number" name="turnover" min="0" step="any" placeholder="e.g. 500" required
               class="w-full border border-gray-300 rounded-lg p-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
           </div>
           <div>

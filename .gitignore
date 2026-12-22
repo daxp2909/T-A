@@ -1,0 +1,15 @@
+# Secrets — never commit real keys (SUPABASE_SERVICE_KEY bypasses RLS)
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# OS / editor noise
+.DS_Store
+*.swp
